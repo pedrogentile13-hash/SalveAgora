@@ -1,0 +1,22 @@
+{
+  "name": "salveagora",
+  "version": "1.0.0",
+  "description": "Baixe vídeos do Instagram e YouTube em MP4 ou MP3, sem marca d'água.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://local_proxy@127.0.0.1:37924/git/pedrogentile13-hash/SalveAgora"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1"
+  }
+}

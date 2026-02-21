@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalveAgora — Baixe do Instagram & YouTube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.15);
+      --text: #f0f0ff;
+      --text-muted: #7878a0;
+      --text-dim: #4a4a6a;
+      --accent1: #7c3aed;
+      --accent2: #db2777;
+      --accent3: #0ea5e9;
+      --ig-gradient: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      --yt-gradient: linear-gradient(135deg, #ff0000, #cc0000);
+      --success: #10b981;
+      --error: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.5);
+      --shadow-glow: 0 0 40px rgba(124,58,237,0.2);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ── BACKGROUND ── */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-mesh::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      border-radius: 50%;
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(219,39,119,0.12) 0%, transparent 70%);
+      bottom: -150px; right: -150px;
+      border-radius: 50%;
+      animation: drift2 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(80px,60px) scale(1.1); } }
+    @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-60px,80px) scale(1.15); } }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 24px 24px 0;
+      display: flex;
+      justify-content: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 40px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: #a78bfa;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    h1 .gradient-text {
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-bottom: 48px;
+    }
+
+    /* ── PLATFORMS ── */
+    .platforms {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .platform-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .platform-chip.instagram {
+      background: rgba(131,58,180,0.12);
+      border: 1px solid rgba(131,58,180,0.25);
+      color: #c084fc;
+    }
+    .platform-chip.youtube {
+      background: rgba(255,0,0,0.1);
+      border: 1px solid rgba(255,0,0,0.2);
+      color: #f87171;
+    }
+    .platform-chip svg { width: 16px; height: 16px; }
+
+    /* ── MAIN CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      transition: box-shadow 0.3s;
+    }
+
+    /* ── URL INPUT ── */
+    .input-group {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .url-input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+    .url-input-wrapper svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px; height: 18px;
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+    #urlInput {
+      width: 100%;
+      height: 54px;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 16px 0 46px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #urlInput::placeholder { color: var(--text-dim); }
+    #urlInput:focus {
+      border-color: var(--accent1);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+    #urlInput:focus + svg, .url-input-wrapper:focus-within svg {
+      color: var(--accent1);
+    }
+
+    .btn-analyze {
+      height: 54px;
+      padding: 0 24px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-analyze:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(124,58,237,0.5);
+    }
+    .btn-analyze:active:not(:disabled) { transform: translateY(0); }
+    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── SPINNER ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .spinner.active { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── ERROR MESSAGE ── */
+    .error-box {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: var(--radius-sm);
+      color: #fca5a5;
+      font-size: 14px;
+      margin-top: 16px;
+    }
+    .error-box.show { display: flex; }
+    .error-box svg { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
+
+    /* ── VIDEO INFO ── */
+    .video-info {
+      display: none;
+      margin-top: 24px;
+    }
+    .video-info.show { display: block; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+
+    .video-meta {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .video-thumb {
+      width: 96px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface2);
+    }
+    .video-thumb-placeholder {
+      width: 96px;
+      height: 72px;
+      border-radius: 10px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-dim);
+    }
+    .video-thumb-placeholder svg { width: 28px; height: 28px; }
+    .video-details { flex: 1; min-width: 0; }
+    .video-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .video-uploader {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .video-duration {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* ── FORMAT SELECTOR ── */
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .format-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .format-tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .format-tab:hover { border-color: var(--border-hover); color: var(--text); }
+    .format-tab.active {
+      background: rgba(124,58,237,0.15);
+      border-color: var(--accent1);
+      color: #a78bfa;
+    }
+    .format-tab.active.mp3-tab {
+      background: rgba(14,165,233,0.12);
+      border-color: var(--accent3);
+      color: #38bdf8;
+    }
+
+    /* ── RESOLUTION GRID ── */
+    .resolution-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .resolution-btn {
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .resolution-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .resolution-btn.selected {
+      background: rgba(124,58,237,0.15);
+      border-color: var(--accent1);
+      color: #a78bfa;
+    }
+    .resolution-btn .res-size {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .mp3-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      margin-bottom: 24px;
+    }
+    .mp3-icon {
+      width: 40px; height: 40px;
+      background: rgba(14,165,233,0.12);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+    .mp3-icon svg { width: 20px; height: 20px; }
+    .mp3-info { flex: 1; }
+    .mp3-info strong { font-size: 14px; font-weight: 600; }
+    .mp3-info span { display: block; font-size: 12px; color: var(--text-muted); }
+
+    /* ── DOWNLOAD BUTTON ── */
+    .btn-download {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+    }
+    .btn-download:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.5);
+    }
+    .btn-download:active:not(:disabled) { transform: translateY(0); }
+    .btn-download:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-download.downloading {
+      background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-area {
+      display: none;
+      margin-top: 16px;
+    }
+    .progress-area.show { display: block; }
+    .progress-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      border-radius: 100px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-bar-fill.indeterminate {
+      width: 40%;
+      animation: indeterminate 1.5s ease-in-out infinite;
+    }
+    @keyframes indeterminate {
+      0% { transform: translateX(-200%); }
+      100% { transform: translateX(350%); }
+    }
+
+    /* ── SUCCESS ── */
+    .success-toast {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: var(--radius-sm);
+      color: #6ee7b7;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 16px;
+    }
+    .success-toast.show { display: flex; }
+    .success-toast svg { flex-shrink: 0; width: 18px; height: 18px; }
+
+    /* ── FEATURES ── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 680px;
+      margin-top: 32px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .feature-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .feature-card h3 { font-size: 14px; font-weight: 700; }
+    .feature-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .card { padding: 20px; }
+      .input-group { flex-direction: column; }
+      .btn-analyze { height: 48px; justify-content: center; }
+      h1 { font-size: 2rem; }
+      .video-meta { flex-direction: column; }
+      .video-thumb, .video-thumb-placeholder { width: 100%; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<div class="wrapper">
+  <header>
+    <a href="/" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">SalveAgora</span>
+    </a>
+  </header>
+
+  <main class="hero">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Sem marca d'água &bull; Grátis
+    </div>
+
+    <h1>Baixe qualquer vídeo<br /><span class="gradient-text">sem complicação</span></h1>
+    <p class="subtitle">Cole o link do Instagram ou YouTube e baixe em MP4 ou MP3, na resolução que quiser.</p>
+
+    <div class="platforms">
+      <div class="platform-chip instagram">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </div>
+      <div class="platform-chip youtube">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+        YouTube
+      </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+      <div class="input-group">
+        <div class="url-input-wrapper">
+          <input
+            type="url"
+            id="urlInput"
+            placeholder="Cole o link aqui — Instagram ou YouTube..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <button class="btn-analyze" id="analyzeBtn" onclick="analyzeUrl()">
+          <span id="analyzeBtnText">Analisar</span>
+          <div class="spinner" id="analyzeSpinner"></div>
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div class="error-box" id="errorBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="errorMsg"></span>
+      </div>
+
+      <!-- Video Info & Format Selector -->
+      <div class="video-info" id="videoInfo">
+        <div class="divider"></div>
+
+        <!-- Video metadata -->
+        <div class="video-meta" id="videoMeta">
+          <!-- filled by JS -->
+        </div>
+
+        <!-- Format type tabs -->
+        <div class="section-label">Formato</div>
+        <div class="format-tabs">
+          <button class="format-tab active" id="tabMp4" onclick="selectFormatType('mp4')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            Vídeo (MP4)
+          </button>
+          <button class="format-tab mp3-tab" id="tabMp3" onclick="selectFormatType('mp3')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            Áudio (MP3)
+          </button>
+        </div>
+
+        <!-- MP4 resolutions -->
+        <div id="mp4Section">
+          <div class="section-label">Resolução</div>
+          <div class="resolution-grid" id="resolutionGrid">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <!-- MP3 section -->
+        <div id="mp3Section" style="display:none;">
+          <div class="mp3-option">
+            <div class="mp3-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="mp3-info">
+              <strong>Áudio MP3</strong>
+              <span>Melhor qualidade disponível &bull; sem vídeo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download button -->
+        <button class="btn-download" id="downloadBtn" onclick="startDownload()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="downloadBtnText">Baixar agora</span>
+          <div class="spinner" id="downloadSpinner"></div>
+        </button>
+
+        <!-- Progress -->
+        <div class="progress-area" id="progressArea">
+          <div class="progress-label" id="progressLabel">Preparando download...</div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill indeterminate" id="progressBar"></div>
+          </div>
+        </div>
+
+        <!-- Success -->
+        <div class="success-toast" id="successToast">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Download concluído! O arquivo foi salvo na sua pasta de Downloads.
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(124,58,237,0.15); color:#a78bfa;">🚫</div>
+        <h3>Sem marca d'água</h3>
+        <p>Vídeo limpo, exatamente como foi publicado.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(14,165,233,0.12); color:#38bdf8;">🎵</div>
+        <h3>MP4 ou MP3</h3>
+        <p>Escolha entre vídeo completo ou só o áudio.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.12); color:#34d399;">📐</div>
+        <h3>Várias resoluções</h3>
+        <p>De 360p até 4K — você decide a qualidade.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(251,146,60,0.12); color:#fb923c;">⚡</div>
+        <h3>Rápido e grátis</h3>
+        <p>Sem cadastro, sem limite, sem pagar nada.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2025 SalveAgora &mdash; Use apenas para conteúdo que você tem permissão de baixar.
+  </footer>
+</div>
+
+<script>
+  // ── STATE ──
+  let videoData = null;
+  let selectedFormatType = 'mp4';
+  let selectedFormatId = null;
+  let selectedResolution = null;
+
+  // ── UTILS ──
+  function formatDuration(secs) {
+    if (!secs) return '';
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = Math.floor(secs % 60);
+    if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return `${m}:${String(s).padStart(2,'0')}`;
+  }
+
+  function formatSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    document.getElementById('errorMsg').textContent = msg;
+    box.classList.add('show');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  function setAnalyzing(active) {
+    const btn = document.getElementById('analyzeBtn');
+    const txt = document.getElementById('analyzeBtnText');
+    const spin = document.getElementById('analyzeSpinner');
+    btn.disabled = active;
+    txt.style.display = active ? 'none' : '';
+    spin.classList.toggle('active', active);
+  }
+
+  function setDownloading(active) {
+    const btn = document.getElementById('downloadBtn');
+    const txt = document.getElementById('downloadBtnText');
+    const spin = document.getElementById('downloadSpinner');
+    btn.disabled = active;
+    btn.classList.toggle('downloading', active);
+    txt.style.display = active ? 'none' : '';
+    spin.classList.toggle('active', active);
+    document.getElementById('progressArea').classList.toggle('show', active);
+    if (!active) document.getElementById('progressBar').classList.add('indeterminate');
+  }
+
+  // ── ANALYZE ──
+  async function analyzeUrl() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) { showError('Por favor, cole uma URL do Instagram ou YouTube.'); return; }
+
+    hideError();
+    document.getElementById('videoInfo').classList.remove('show');
+    document.getElementById('successToast').classList.remove('show');
+    setAnalyzing(true);
+
+    try {
+      const resp = await fetch(`/api/info?url=${encodeURIComponent(url)}`);
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        showError(data.error || 'Erro ao analisar o vídeo.');
+        return;
+      }
+
+      videoData = data;
+      renderVideoInfo(data);
+      document.getElementById('videoInfo').classList.add('show');
+    } catch (e) {
+      showError('Não foi possível conectar ao servidor. Tente novamente.');
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  // ── RENDER VIDEO INFO ──
+  function renderVideoInfo(data) {
+    const meta = document.getElementById('videoMeta');
+    const duration = formatDuration(data.duration);
+
+    const thumbHtml = data.thumbnail
+      ? `<img class="video-thumb" src="${data.thumbnail}" alt="Thumbnail" onerror="this.style.display='none'" />`
+      : `<div class="video-thumb-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>`;
+
+    meta.innerHTML = `
+      ${thumbHtml}
+      <div class="video-details">
+        <div class="video-title">${escapeHtml(data.title)}</div>
+        ${data.uploader ? `<div class="video-uploader"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${escapeHtml(data.uploader)}</div>` : ''}
+        ${duration ? `<div class="video-duration">Duração: ${duration}</div>` : ''}
+      </div>
+    `;
+
+    // Build resolution grid (MP4 formats only)
+    const mp4Formats = data.formats.filter(f => f.type === 'mp4');
+    const grid = document.getElementById('resolutionGrid');
+    grid.innerHTML = '';
+
+    if (mp4Formats.length === 0) {
+      grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Nenhum formato MP4 disponível para este vídeo.</p>';
+    } else {
+      mp4Formats.forEach((fmt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'resolution-btn' + (i === 0 ? ' selected' : '');
+        btn.dataset.formatId = fmt.id;
+        btn.dataset.formatType = 'mp4';
+        const size = formatSize(fmt.filesize);
+        btn.innerHTML = `${escapeHtml(fmt.label)}${size ? `<span class="res-size">${size}</span>` : ''}`;
+        btn.onclick = () => selectResolution(btn, fmt.id);
+        grid.appendChild(btn);
+      });
+      // Pre-select first
+      if (mp4Formats[0]) {
+        selectedFormatId = mp4Formats[0].id;
+        selectedResolution = mp4Formats[0].label;
+      }
+    }
+
+    // Reset to MP4 tab
+    selectFormatType('mp4');
+  }
+
+  function escapeHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── FORMAT TYPE ──
+  function selectFormatType(type) {
+    selectedFormatType = type;
+
+    document.getElementById('tabMp4').classList.toggle('active', type === 'mp4');
+    document.getElementById('tabMp3').classList.toggle('active', type === 'mp3');
+    document.getElementById('mp4Section').style.display = type === 'mp4' ? '' : 'none';
+    document.getElementById('mp3Section').style.display = type === 'mp3' ? '' : 'none';
+
+    if (type === 'mp3') {
+      const mp3Format = videoData && videoData.formats.find(f => f.type === 'mp3');
+      selectedFormatId = mp3Format ? mp3Format.id : 'bestaudio';
+    } else {
+      // Restore selected resolution
+      const selected = document.querySelector('.resolution-btn.selected');
+      if (selected) selectedFormatId = selected.dataset.formatId;
+    }
+
+    document.getElementById('downloadBtnText').textContent =
+      type === 'mp3' ? 'Baixar MP3' : 'Baixar MP4';
+  }
+
+  // ── RESOLUTION SELECT ──
+  function selectResolution(btn, formatId) {
+    document.querySelectorAll('.resolution-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedFormatId = formatId;
+  }
+
+  // ── DOWNLOAD ──
+  async function startDownload() {
+    if (!videoData || !selectedFormatId) {
+      showError('Selecione um formato antes de baixar.');
+      return;
+    }
+
+    hideError();
+    document.getElementById('successToast').classList.remove('show');
+    setDownloading(true);
+    document.getElementById('progressLabel').textContent = 'Processando vídeo...';
+
+    const url = document.getElementById('urlInput').value.trim();
+
+    try {
+      const resp = await fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url,
+          formatId: selectedFormatId,
+          type: selectedFormatType,
+        }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        showError(err.error || 'Falha no download.');
+        return;
+      }
+
+      document.getElementById('progressLabel').textContent = 'Baixando arquivo...';
+
+      // Stream the blob
+      const blob = await resp.blob();
+      const contentDisposition = resp.headers.get('Content-Disposition') || '';
+      let fileName = 'download.' + selectedFormatType;
+      const match = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (match) {
+        try { fileName = decodeURIComponent(match[1]); } catch { fileName = match[1]; }
+      }
+
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(objUrl);
+
+      document.getElementById('successToast').classList.add('show');
+    } catch (e) {
+      showError('Erro durante o download. Verifique sua conexão e tente novamente.');
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  // Allow Enter key in input
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') analyzeUrl();
+  });
+
+  // Auto-analyze on paste
+  document.getElementById('urlInput').addEventListener('paste', () => {
+    setTimeout(() => {
+      const val = document.getElementById('urlInput').value.trim();
+      if (val.startsWith('http')) analyzeUrl();
+    }, 100);
+  });
+</script>
+</body>
+</html>
